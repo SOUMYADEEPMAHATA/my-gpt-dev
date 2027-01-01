@@ -10,7 +10,7 @@ Install Python 3.14 or later and `uv`. Then install the project dependencies:
 uv sync
 ```
 
-The training script reads `input.txt` from the project directory.
+The training script reads `input.txt` from the project directory. This file contains the [Tiny Shakespeare dataset](https://raw.githubusercontent.com/karpathy/char-rnn/master/data/tinyshakespeare/input.txt). The script uses the first 90% of the text for training and the remaining 10% for validation.
 
 ## Train and profile
 
