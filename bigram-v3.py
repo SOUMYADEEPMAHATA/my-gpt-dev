@@ -110,7 +110,7 @@ class FeedForward(nn.Module):
     """ a simple linear layer followed by a non-linearity """
     def __init__(self, n_embd):
         super().__init__()
-        self. net = nn.Sequential(
+        self.net = nn.Sequential(
             nn.Linear(n_embd, n_embd),
             nn.ReLU(),
         )
