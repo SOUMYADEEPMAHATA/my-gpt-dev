@@ -129,11 +129,14 @@ def main():
                             sampler_error = error
                         else:
                             for row in rows:
-                                samples.append({
+                                sample = {
                                     'timestamp_utc': timestamp,
                                     'elapsed_seconds': round(sample_elapsed, 3),
                                     **row,
-                                })
+                                }
+                                samples.append(sample)
+                                writer.writerow({**sample, 'during_training_loop': ''})
+                            metrics_file.flush()
                             print(
                                 f'GPU sample at {sample_elapsed:.1f}s: '
                                 f'{len(rows)} GPU(s), metrics written to {metrics_path}'
@@ -168,7 +171,10 @@ def main():
             during_training = training_start is not None and training_start <= sample_time <= training_end
             sample['during_training_loop'] = during_training
             training_sample_count += int(during_training)
-            writer.writerow(sample)
+        metrics_file.seek(0)
+        metrics_file.truncate()
+        writer.writeheader()
+        writer.writerows(samples)
         metrics_file.flush()
 
     summary = {
