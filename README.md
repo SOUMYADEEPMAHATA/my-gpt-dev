@@ -28,6 +28,35 @@ The profiler creates a timestamped directory under `profile_runs/` with these fi
 - `gpu_metrics.csv` contains timestamped, system-wide GPU utilization, memory, and power samples. The `during_training_loop` column is finalized when the process exits.
 - `profile_summary.json` contains process time, the training summary when available, and profiler status.
 
+## Recorded training run
+
+The completed run recorded on 2027-01-01 used CUDA on NVIDIA GPU index 0. The GPU model was not captured in the run artifacts. Training took 7,250.7 seconds (2 h 00 m 50.7 s) for 10,000 steps, processing 163,840,000 tokens at an average of 22,597 tokens per second. Peak CUDA allocated memory was 3.36 GiB.
+
+Train and validation losses below are the 200-batch estimates printed every 500 steps. The lowest logged validation loss was 1.5059 at step 3,000. The last logged measurement is at step 9,500; training then continued through step 10,000.
+
+| Step | Train loss | Validation loss |
+| ---: | ---: | ---: |
+| 0 | 4.1848 | 4.1897 |
+| 500 | 1.7884 | 1.9522 |
+| 1,000 | 1.4509 | 1.6634 |
+| 1,500 | 1.3168 | 1.5742 |
+| 2,000 | 1.2380 | 1.5311 |
+| 2,500 | 1.1718 | 1.5226 |
+| 3,000 | 1.1239 | 1.5059 |
+| 3,500 | 1.0767 | 1.5316 |
+| 4,000 | 1.0208 | 1.5324 |
+| 4,500 | 0.9773 | 1.5337 |
+| 5,000 | 0.9267 | 1.5589 |
+| 5,500 | 0.8746 | 1.5799 |
+| 6,000 | 0.8229 | 1.6048 |
+| 6,500 | 0.7759 | 1.6321 |
+| 7,000 | 0.7255 | 1.6944 |
+| 7,500 | 0.6768 | 1.7231 |
+| 8,000 | 0.6335 | 1.7588 |
+| 8,500 | 0.5896 | 1.7885 |
+| 9,000 | 0.5458 | 1.8281 |
+| 9,500 | 0.5070 | 1.8792 |
+
 After a successful training run, the script saves the model and tokenizer to `huggingface_model/`. A failed run does not save a completed model.
 
 ## Load the saved model
