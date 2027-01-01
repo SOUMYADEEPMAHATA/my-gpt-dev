@@ -78,6 +78,8 @@ print(tokenizer.decode(output_ids[0]))
 
 ## Upload to the Hugging Face Hub
 
+The trained model is available at [luxetveritas/BiGram-10M-Base](https://huggingface.co/luxetveritas/BiGram-10M-Base).
+
 Log in, create a model repository, and upload the export directory. Replace the repository ID with your Hugging Face username and model name:
 
 ```bash
