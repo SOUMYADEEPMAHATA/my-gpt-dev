@@ -4,6 +4,7 @@ import json
 import shutil
 import subprocess
 import sys
+import threading
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -18,6 +19,13 @@ GPU_FIELDS = [
     'power_draw_watts',
     'during_training_loop',
 ]
+
+
+def relay_child_output(stream, log_file):
+    for line in stream:
+        print(line, end='', flush=True)
+        log_file.write(line)
+        log_file.flush()
 
 
 def sample_gpu(nvidia_smi):
@@ -110,13 +118,21 @@ def main():
         writer.writeheader()
 
         with log_path.open('w', encoding='utf-8') as log_file:
+            print(f'Starting training script with {sys.executable}: {script}', flush=True)
             child = subprocess.Popen(
                 [sys.executable, str(script)],
                 cwd=script.parent,
-                stdout=log_file,
+                stdout=subprocess.PIPE,
                 stderr=subprocess.STDOUT,
                 text=True,
+                bufsize=1,
             )
+            output_thread = threading.Thread(
+                target=relay_child_output,
+                args=(child.stdout, log_file),
+                daemon=True,
+            )
+            output_thread.start()
             next_sample = process_start
             try:
                 while child.poll() is None:
@@ -139,11 +155,13 @@ def main():
                             metrics_file.flush()
                             print(
                                 f'GPU sample at {sample_elapsed:.1f}s: '
-                                f'{len(rows)} GPU(s), metrics written to {metrics_path}'
+                                f'{len(rows)} GPU(s), metrics written to {metrics_path}',
+                                flush=True,
                             )
                         next_sample = now + args.sample_interval
                     time.sleep(0.1)
                 exit_code = child.wait()
+                output_thread.join()
             except KeyboardInterrupt:
                 child.terminate()
                 try:
@@ -151,6 +169,7 @@ def main():
                 except subprocess.TimeoutExpired:
                     child.kill()
                     child.wait()
+                output_thread.join()
                 raise
 
         process_seconds = time.monotonic() - process_start

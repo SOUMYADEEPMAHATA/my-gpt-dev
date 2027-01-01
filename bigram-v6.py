@@ -10,7 +10,7 @@ from bigram_hf import BigramConfig, BigramLanguageModel, CharTokenizer
 # Hyperparameters
 BATCH_SIZE = 64 # How many independent sequences to be processed in parallel.
 BLOCK_SIZE = 256 # What is the maximum context length for predictions?
-MAX_ITERS = 50000
+MAX_ITERS = 10000
 EVAL_INTERVAL = 500
 LEARNING_RATE = 3e-4
 DEVICE = 'cuda' if torch.cuda.is_available() else 'cpu'
@@ -90,13 +90,14 @@ if DEVICE == 'cuda':
     torch.cuda.synchronize()
     torch.cuda.reset_peak_memory_stats()
 
+print(f'Training started on {DEVICE} for {MAX_ITERS} steps.', flush=True)
 training_started_utc = datetime.now(timezone.utc).isoformat()
 training_start = time.perf_counter()
 for iter in range(MAX_ITERS):
     # every once in a while evaluate the loss on train and val sets
     if iter % EVAL_INTERVAL == 0:
         losses = estimate_loss()
-        print(f"step {iter}: train loss {losses['train']:.4f}, val loss {losses['val']:.4f}")
+        print(f"step {iter}: train loss {losses['train']:.4f}, val loss {losses['val']:.4f}", flush=True)
 
     # Sample a batch of data
     xb, yb = get_batch('train')
@@ -125,13 +126,13 @@ training_summary = {
     'peak_cuda_allocated_bytes': torch.cuda.max_memory_allocated() if DEVICE == 'cuda' else None,
     'peak_cuda_reserved_bytes': torch.cuda.max_memory_reserved() if DEVICE == 'cuda' else None,
 }
-print('TRAINING_SUMMARY ' + json.dumps(training_summary))
+print('TRAINING_SUMMARY ' + json.dumps(training_summary), flush=True)
 
 m.eval()
 model_dir = Path('huggingface_model')
 m.save_pretrained(model_dir, safe_serialization=True)
 tokenizer.save_pretrained(model_dir)
-print(f'Saved Hugging Face model and tokenizer to {model_dir.resolve()}')
+print(f'Saved Hugging Face model and tokenizer to {model_dir.resolve()}', flush=True)
 
 # Generate from the model
 context = torch.zeros((1,1), dtype=torch.long, device=DEVICE)
