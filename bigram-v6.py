@@ -90,9 +90,14 @@ if DEVICE == 'cuda':
     torch.cuda.synchronize()
     torch.cuda.reset_peak_memory_stats()
 
-print(f'Training started on {DEVICE} for {MAX_ITERS} steps.', flush=True)
 training_started_utc = datetime.now(timezone.utc).isoformat()
 training_start = time.perf_counter()
+print(f'Training started on {DEVICE} for {MAX_ITERS} steps.', flush=True)
+print('TRAINING_STARTED ' + json.dumps({
+    'device': DEVICE,
+    'steps': MAX_ITERS,
+    'training_started_utc': training_started_utc,
+}), flush=True)
 for iter in range(MAX_ITERS):
     # every once in a while evaluate the loss on train and val sets
     if iter % EVAL_INTERVAL == 0:

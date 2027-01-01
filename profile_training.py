@@ -162,6 +162,7 @@ def main():
                     time.sleep(0.1)
                 exit_code = child.wait()
                 output_thread.join()
+                process_finished_utc = datetime.now(timezone.utc).isoformat()
             except KeyboardInterrupt:
                 child.terminate()
                 try:
@@ -174,16 +175,25 @@ def main():
 
         process_seconds = time.monotonic() - process_start
         training_summary = None
+        training_started = None
         with log_path.open(encoding='utf-8') as log_file:
             for line in log_file:
                 if line.startswith('TRAINING_SUMMARY '):
                     training_summary = json.loads(line.removeprefix('TRAINING_SUMMARY '))
+                elif line.startswith('TRAINING_STARTED '):
+                    training_started = json.loads(line.removeprefix('TRAINING_STARTED '))
 
         training_start = None
         training_end = None
+        interval_source = 'not_started'
         if training_summary:
             training_start = datetime.fromisoformat(training_summary['training_started_utc'])
             training_end = datetime.fromisoformat(training_summary['training_finished_utc'])
+            interval_source = 'training_summary'
+        elif training_started:
+            training_start = datetime.fromisoformat(training_started['training_started_utc'])
+            training_end = datetime.fromisoformat(process_finished_utc)
+            interval_source = 'training_start_to_process_exit'
         training_sample_count = 0
         for sample in samples:
             sample_time = datetime.fromisoformat(sample['timestamp_utc'])
@@ -203,6 +213,9 @@ def main():
         'gpu_metrics_available': bool(samples),
         'gpu_samples': len(samples),
         'gpu_samples_during_training_loop': training_sample_count,
+        'training_interval_source': interval_source,
+        'training_started_utc': training_start.isoformat() if training_start else None,
+        'training_finished_utc': training_end.isoformat() if training_end else None,
         'gpu_metrics_scope': 'system-wide; other GPU workloads can affect these samples',
         'gpu_sampler_error': sampler_error,
         'training_summary': training_summary,
