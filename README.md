@@ -30,7 +30,7 @@ The profiler creates a timestamped directory under `profile_runs/` with these fi
 
 ## Recorded training run
 
-The completed run recorded on 2027-01-01 used CUDA on NVIDIA GPU index 0. The GPU model was not captured in the run artifacts. Training took 7,250.7 seconds (2 h 00 m 50.7 s) for 10,000 steps, processing 163,840,000 tokens at an average of 22,597 tokens per second. Peak CUDA allocated memory was 3.36 GiB.
+The completed run recorded on 2027-01-01 used CUDA on an NVIDIA GeForce RTX 3070 Ti Laptop GPU. Training took 7,250.7 seconds (2 h 00 m 50.7 s) for 10,000 steps, processing 163,840,000 tokens at an average of 22,597 tokens per second. Peak CUDA allocated memory was 3.36 GiB.
 
 Train and validation losses below are the 200-batch estimates printed every 500 steps. The lowest logged validation loss was 1.5059 at step 3,000. The last logged measurement is at step 9,500; training then continued through step 10,000.
 
